@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Living abyss</title>
-<meta name="claude:search" content="A deep-sea aquarium drawn entirely in coloured ASCII characters on black. A siphonophore, a glowing jellyfish, a vampire squid, a glass squid and a giant leviathan swim, wander and answer each other in light. The viewer mostly watches, and can tap an animal to follow it. Also known as an ASCII fish tank or creature simulator screensaver.">
+<meta name="claude:search" content="A deep-sea aquarium drawn entirely in coloured ASCII characters on black. A siphonophore, a glowing jellyfish, a vampire squid and a glass squid swim, wander and answer each other in light. The viewer mostly watches, and can tap an animal to follow it. Also known as an ASCII fish tank or creature simulator screensaver.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#d9ecf5;--dim:#8fb0c0;--line:#1d3b4b}
@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
 </head>
 <body>
 <h1>Living abyss</h1>
-<canvas id="c" role="img" aria-label="Five glowing deep-sea animals drifting in blackness, drawn entirely in text characters"></canvas>
+<canvas id="c" role="img" aria-label="Four glowing deep-sea animals drifting in blackness, drawn entirely in text characters"></canvas>
 <p id="msg">Waking the deep...</p>
 <div id="bar"></div>
 <script>
@@ -59,7 +59,7 @@ float h1(float n){return fract(sin(n)*43758.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+17.;a*=.5;}return s;}
-float haze(vec3 P){return exp(-max(distance(P,uCam)-11.,0.)*.085);}
+float haze(vec3 P){return exp(-max(distance(P,uCam)-14.,0.)*.085);}
 
 vec3 pal(float x){const vec3 K[6]=vec3[6](vec3(.22,.05,1.),vec3(.04,.24,1.),vec3(.05,.72,1.),vec3(.08,.30,1.),vec3(.50,.06,1.),vec3(1.,.10,.62));
  x=fract(x)*6.;int i=int(x);return mix(K[i%6],K[(i+1)%6],smoothstep(0.,1.,fract(x)));}
@@ -79,11 +79,11 @@ aura:[FULL,COMMON+`uniform vec2 uC;uniform float uK,uPh,uDim;out vec4 o;void mai
  vec3 c=pal(h+.98-r*.05)*fall*(.012+.34*veil)*(.75+.45*pu)+pal(h+.02)*exp(-r*r*.5)*(.014+.020*pu);
  o=vec4(c*uDim,0);}`],
 
-pts:[COMMON+`layout(location=0)in vec4 aP;uniform float uFar;uniform vec3 uLp[5],uLc[5];out float B;out vec3 Cc;void main(){float r=aP.w; // marine snow, visible mostly in the light of passing animals
+pts:[COMMON+`layout(location=0)in vec4 aP;uniform float uFar;uniform vec3 uLp[4],uLc[4];out float B;out vec3 Cc;void main(){float r=aP.w; // marine snow, visible mostly in the light of passing animals
  vec3 bx=uFar>.5?vec3(20,11,5):vec3(8,7,6),o=uFar>.5?vec3(uCam.x*.6,uCam.y*.6,-26):vec3(uCam.xy,uCam.z-11.);
  vec3 p=aP.xyz*bx+vec3(sin(uT*.13+r*50.)*.5,-uT*(.05+.08*r),cos(uT*.11+r*70.)*.4);p=o+mod(p-o+bx,bx*2.)-bx;
  vec3 c=uFar>.5?mix(vec3(.10,.30,.75),vec3(.35,.25,.85),fract(r*7.))*(.30+.9*r*r):vec3(.010,.030,.060);
- for(int i=0;i<5;i++){float d=distance(p,uLp[i]);c+=uLc[i]*.75*exp(-d*.95);}
+ for(int i=0;i<4;i++){float d=distance(p,uLp[i]);c+=uLc[i]*.75*exp(-d*.95);}
  float z=max(distance(p,uCam),.5),px=(.010+.026*r*r)*(uFar>.5?1.6:1.)*uRes.y*3./z;gl_PointSize=clamp(px,1.7,9.);B=min(1.,px/1.7);Cc=c*(.7+.3*sin(uT*.4+r*900.));gl_Position=uVP*vec4(p,1);}`,
 COMMON+`in float B;in vec3 Cc;out vec4 o;void main(){float r=length(gl_PointCoord*2.-1.);o=vec4(Cc*(1.-smoothstep(.2,1.,r))*B,0);}`],
 
@@ -167,19 +167,6 @@ bud:[null,COMMON+`in vec3 P,N;in vec2 U;in float I;uniform float uDim,uFl;unifor
  else{c=mix(vec3(1.,.16,.16),vec3(1.,.50,.12),fract(I*.37))*(.12+.45*nv+.35*fr)*(.40+1.1*wv+uFl);al=.35;}
  o=vec4(c*uDim*max(haze(P),.4),al);}`],
 
-levi:[null,COMMON+`in vec3 P,N;in vec2 U;uniform float uDim,uFl,uR,uSide;uniform int uFin;out vec4 o;void main(){float s=U.x,v=U.y;vec3 n=nz(N),w=nz(uCam-P);float nv=min(abs(dot(n,w)),1.),fr=pow(1.-nv,3.);
- const vec3 dp=vec3(.02,.16,.34),tl=vec3(.05,.75,.85),vi=vec3(.30,.16,1.),go=vec3(1.,.62,.16);vec3 c;
- if(uFin==1){c=dp*(.10+.9*fr)+tl*(pow(.5+.5*cos(v*6.),24.)*.10+smoothstep(.95,1.,s)*.30);o=vec4(c*uDim,1);return;}
- float up=sin(v),side=abs(cos(v));
- c=dp*(.030+1.0*fr)*(.7+.6*fbm(vec2(s*40.,v*3.)));
- float wave=pow(.5+.5*sin(s*20.-uT*.8),3.);
- for(int i=0;i<3;i++){float f=float(i),y=.34-.36*f,d=length(vec2((fract(s*(44.+6.*f)+f*.3)-.5)*1.0,(up-y-.05*sin(s*30.+f))*(5.5-f)));c+=mix(tl,vi,f*.5)*(1.-smoothstep(.12,.34,d))*smoothstep(.13,.19,s)*(1.-smoothstep(.86,.95,s))*(.16+1.25*wave+1.2*uFl);}
- float gr=pow(.5+.5*cos(v*44.),8.)*smoothstep(-.45,-.62,up)*smoothstep(.03,.07,s)*(1.-smoothstep(.32,.44,s));c+=tl*gr*.16;
- float ml=up+.42-.9*max(s-.10,0.)*2.;c+=tl*(1.-smoothstep(.0,.035,abs(ml)))*(1.-smoothstep(.12,.15,s))*.35;
- vec2 e=vec2((s-.165)*24./uR,(up+.12)*.82);float r=length(e);float eye=smoothstep(.075,.095,r)*(1.-smoothstep(.165,.215,r)),pu=smoothstep(.07,.05,abs(e.x)*2.2+abs(e.y)*.5);
- c=mix(c,vec3(0),1.-smoothstep(.20,.27,r));c+=go*eye*(1.0+.5*uFl)*(.6+.4*pow(.5+.5*sin(atan(e.y,e.x)*16.),2.))*(1.-pu)+tl*(smoothstep(.235,.26,r)*(1.-smoothstep(.27,.31,r)))*.45;
- o=vec4(c*uDim*max(haze(P),.62),1);}`],
-
 clean:[FULL,COMMON+`uniform sampler2D uS;out vec4 o;void main(){vec4 c=texelFetch(uS,ivec2(gl_FragCoord.xy),0);uvec4 e=floatBitsToUint(c)&0x7f800000u;
  o=vec4((e.r>=0x7f800000u||e.g>=0x7f800000u||e.b>=0x7f800000u)?vec3(0):clamp(c.rgb,0.,24.),1);}`],
 
@@ -229,12 +216,6 @@ SH.bud[0]=CURVE+`layout(location=0)in vec2 aU;uniform int uSet;out vec3 P,N;out 
  if(uSet==0){sz=uR*(i<.5?.30:.36*(1.-.25*i/22.));Y=i<.5?-T:nz(-d*.85-T*.55);C+=d*uR*(i<.5?0.:.30);}else{sz=uR*(.075+.07*h1(i*5.1));Y=nz(d+vec3(0,-.4,0));C+=d*uR*.09;}
  vec3 X=nz(cross(Y,vec3(.1,.3,1))),Z=cross(X,Y);float th=u*(uSet==0?1.75:3.1),r=sin(th)*(uSet==0?.72-.16*sq*u:.8),y=cos(th)*(uSet==0?1.05:1.1);vec3 l=X*r*cos(v)+Y*y+Z*r*sin(v);
  N=nz(X*sin(th)*cos(v)+Y*cos(th)+Z*sin(th)*sin(v));P=C+l*sz;U=vec2(u,v);gl_Position=uVP*vec4(P,1);}`;
-SH.levi[0]=CURVE+`layout(location=0)in vec2 aU;uniform int uFin;uniform float uSide;out vec3 P,N;out vec2 U;
- vec3 pt(float s,float v){vec3 C,T;float cs=clamp(s,.0,1.);curve(uFin==1?.30:cs,uRow,C,T);T=nz(-T);vec3 S=nz(cross(T,vec3(0,1,0))),Q=cross(S,T);
- if(uFin==1){float q=v/3.14159265-1.;return C+uR*(S*uSide*(.72+s*1.05)-Q*(.45+.62*s+.16*s*sin(uT*.5))-T*(s*1.25+q*.34*sqrt(max(sin(3.14159*(.2+.8*s)),0.))));}
- float b=pow(smoothstep(-.004,.17,cs),.55)*(1.-.94*smoothstep(.24,.97,cs)),f=smoothstep(.925,.985,cs)*(1.-smoothstep(.985,1.,cs)*.7),c=cos(v),n=sin(v);
- C+=vec3(0,1,0)*uR*.34*sin(cs*6.5-uT*.65)*cs;return C+uR*(S*c*(b*.86+f*1.05)+Q*n*(b*(n<0.?1.+.22*smoothstep(.05,.2,cs)*(1.-smoothstep(.2,.5,cs)):1.)+.01));}
- void main(){float s=mix(.001,.999,aU.x),v=aU.y*6.2831853;vec3 p=pt(s,v),a=pt(s+.004,v)-p,b=pt(s,v+.02)-p;P=p;N=nz(cross(a,b));U=vec2(s,v);gl_Position=uVP*vec4(P,1);}`;
 
 const progs={};
 function build(name){const[v,f]=SH[name],p=gl.createProgram();
@@ -261,7 +242,7 @@ class Creature{
   this.pos=V.add(this.zone(0),[0,0,0]);this.wp=this.zone(1);this.M=[1,0,0,0,1,0,0,0,1];const n=max(1,this.n);
   this.p=new Float32Array(n*N*4);this.v=new Float32Array(n*N*3);
   this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,N,n);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);}
- zone(k){const h=this.home,w=wide(),y=asp<.9?1.45:1;return[h[0]*w+k*ran(-1,1)*h[3]*w,h[1]*y+k*ran(-1,1)*h[4],h[2]+k*ran(-1,1)*h[5]];}
+ zone(k){const h=this.home,w=wide()*1.25,y=(asp<.9?1.45:1)*1.25;return[h[0]*w+k*ran(-1,1)*h[3]*w,h[1]*y+k*ran(-1,1)*h[4]*1.25,h[2]+k*ran(-1,1)*h[5]];}
  focus(){return this.pos;}
  frame(){const ax=this.ax,s=this.spin,e=V.norm(V.cross(ax,[0,0,1])),f=V.cross(e,ax),X=V.add([e[0]*cos(s),e[1]*cos(s),e[2]*cos(s)],f,sin(s)),Z=V.cross(X,ax);this.M=[...X,...ax,...Z];}
  lean(t,k){this.ax=V.norm(V.add(this.ax,V.add(V.norm(t),this.ax,-1),k));}
@@ -337,14 +318,6 @@ class Glass extends Creature{
   this.jet=push*1.3;this.spin+=dt*.07*sin(t*.07);this.lean([g[0]*.9+.35*sin(t*.06),.80+g[1]*.3,.25],dt*(push?.9:.4));this.move(V.add([g[0]*.06,g[1]*.06,g[2]*.08],this.ax,push*.75),.65,dt);}
  draw(){this.upload();const A=[this.fill,0,0,0];this.surf(4,G.mid,A,gl.FRONT);this.lines('tent',0,8,.030,G.tent,[.1,1,.75],[.3,.5,1],.02);this.lines('tent',8,2,.014,G.tent,[.2,.9,.9],[1,.6,.2],.02);this.surf(5,G.fin,A,gl.BACK);this.surf(6,G.fin,A,gl.BACK);for(const s of[-1,1])this.surf(7,G.fin,A,0,s);for(const s of[-1,1])this.surf(3,G.fin,[.19,.27*s,-.78,.06],gl.BACK,2);this.surf(4,G.mid,A,gl.BACK);}}
 
-/* Too big for the scene. It circles far behind everything and hides the lights it passes. */
-class Leviathan extends Creature{
- constructor(t){const st=[];super('Leviathan',2.3,[0,0,-12,0,0,0],st);this.look=[15,.1];this.light=[.05,.35,.5];this.dirn=[1,0,0];this.a=-1.15;this.t0=R0()*50;st.push(strand(()=>this.pos,24,{sink:0,sw:0,stiff:0,dir:()=>this.dirn.map(v=>-v)}));this.n=1;alloc(this);}
- focus(){return this.first?this.pos:V.add(this.node(0,7),[0,0,0]);}
- at(a){return[15*sin(a),-.4+1.6*sin(a*.7+this.t0),-15+4.5*cos(a)];}
- act(dt,t){this.a+=dt*.050;this.pos=this.at(this.a);const q=this.at(this.a+.02);this.dirn=V.norm(V.add(q,this.pos,-1));this.vel=this.dirn.map(v=>v*.75);this.ax=this.dirn;}
- draw(){this.upload();const u=use('levi');gl.uniform1i(u.uN,0);gl.uniform1i(u.uRow,0);gl.uniform1f(u.uR,this.R);gl.uniform1f(u.uDim,this.glow);gl.uniform1f(u.uFl,this.flash);
-  for(const[f,s,g,c]of[[1,-1,G.fin,0],[0,1,G.levi,gl.FRONT],[1,1,G.fin,0]]){gl.uniform1i(u.uFin,f);gl.uniform1f(u.uSide,s*(this.dirn[0]>0?1:-1));tris(g,c);}}}
 function alloc(c){c.p=new Float32Array(c.n*N*4);c.v=new Float32Array(c.n*N*3);gl.deleteTexture(c.tex);c.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,c.tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,N,c.n);for(const f of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,f,gl.NEAREST);}
 
 /* ---------------------------------------------------------- render targets */
@@ -376,9 +349,9 @@ function atlas(){const[w,h]=cell,a=document.createElement('canvas');a.width=32*w
 function use(n){const{p,u}=progs[n];gl.useProgram(p);if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,frame.vp);if(u.uCam)gl.uniform3fv(u.uCam,frame.cam);if(u.uT)gl.uniform1f(u.uT,frame.t);if(u.uRes)gl.uniform2f(u.uRes,T.bw,T.bh);return u;}
 /* The camera eases between the whole tank and a close visit to one animal. */
 const eye={f:[0,0,-1],d:15,ready:false};
-function follow(dt){const c=S.view&&world[S.view-1],tall=asp<.9?1.25:1,f=c?V.add(c.focus(),[0,c.look[1]*(c.solid?c.R:1),0]):[0,-.1,-.5],d=c?c.look[0]*(asp<.9?1.18:1):13.6*tall,k=eye.ready?1-Math.exp(-dt*1.1):1;eye.f=V.add(eye.f,V.add(f,eye.f,-1),k);eye.d+=(d-eye.d)*k;eye.ready=true;}
+function follow(dt){const c=S.view&&world[S.view-1],tall=asp<.9?1.25:1,f=c?V.add(c.focus(),[0,c.look[1]*(c.solid?c.R:1),0]):[0,-.1,-.5],d=(c?c.look[0]*(asp<.9?1.18:1):13.6*tall)/.8,k=eye.ready?1-Math.exp(-dt*1.1):1;eye.f=V.add(eye.f,V.add(f,eye.f,-1),k);eye.d+=(d-eye.d)*k;eye.ready=true;}
 /* during a visit, anything between the camera and the animal melts away */
-function clear(dt){const c=S.view&&world[S.view-1];for(const o of world){let to=1;if(c&&o!==c){const f=c.focus(),z=o.pos[2];to=o.solid&&z>f[2]-.8||c.name==='Leviathan'?0:o.name==='Leviathan'?1:.45;}o.vis+=(to-o.vis)*(1-Math.exp(-dt*1.6));}}
+function clear(dt){const c=S.view&&world[S.view-1];for(const o of world){let to=1;if(c&&o!==c){const f=c.focus(),z=o.pos[2];to=o.solid&&z>f[2]-.8?0:.45;}o.vis+=(to-o.vis)*(1-Math.exp(-dt*1.6));}}
 function project(p){const m=frame.vp,W=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/W*asp,(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/W,W];}
 function camera(t){const tg=eye.f,cam=[tg[0]+eye.d*.05*sin(t*.083),tg[1]+eye.d*.03*sin(t*.061),tg[2]+eye.d],f=V.norm(V.add(tg,cam,-1)),s=V.norm(V.cross(f,[0,1,0])),u=V.cross(s,f),F=1/Math.tan(.32),n=.3,r=80;
  const v=[s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-V.dot(s,cam),-V.dot(u,cam),V.dot(f,cam),1],p=[F/asp,0,0,0,0,F,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0],m=new Float32Array(16);
@@ -387,7 +360,7 @@ const snow=far=>{const u=use('pts'),A=n=>gl.getUniformLocation(progs.pts.p,n);gl
 function render(t){frame={...camera(t),t};
  gl.bindFramebuffer(gl.FRAMEBUFFER,T.ms);gl.viewport(0,0,T.bw,T.bh);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);snow(1);
- for(const c of[...world].sort((a,b)=>a.focus()[2]-b.focus()[2])){if(c.vis<.03)continue;const q=project(c.focus()),r=(c.solid?5:c.name==='Leviathan'?24:9)*c.R*(c.solid?1:c.name==='Leviathan'?.5:1.6)*3/max(q[2],.1);if(c.name!=='Leviathan'&&q[2]>.3&&(abs(q[0])>asp+r||abs(q[1])>1+r))continue;if(c.solid&&q[2]<.5)continue;c.draw();}
+ for(const c of[...world].sort((a,b)=>a.focus()[2]-b.focus()[2])){if(c.vis<.03)continue;const q=project(c.focus()),r=(c.solid?5:14.4)*c.R*3/max(q[2],.1);if(q[2]>.3&&(abs(q[0])>asp+r||abs(q[1])>1+r))continue;if(c.solid&&q[2]<.5)continue;c.draw();}
  snow(0);
  gl.disable(gl.BLEND);gl.bindVertexArray(G.none);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.rf);gl.blitFramebuffer(0,0,T.bw,T.bh,0,0,T.bw,T.bh,gl.COLOR_BUFFER_BIT,gl.NEAREST);
@@ -407,7 +380,7 @@ function tick(now){requestAnimationFrame(tick);const raw=(now-last)/1000;last=no
 
 /* --------------------------------------------------------------- controls */
 const bar=$('bar');
-const NAMES=['All','Siphonophore','Abyssal lantern','Vampire squid','Glass squid','Leviathan'],slug=n=>n.toLowerCase().replace(' ','-');
+const NAMES=['All','Siphonophore','Abyssal lantern','Vampire squid','Glass squid'],slug=n=>n.toLowerCase().replace(' ','-');
 bar.innerHTML=[['Creature','view',NAMES],['Character size','size',SIZES]].map(([l,k,o])=>`<fieldset><legend>${l}</legend>${o.map((n,i)=>`<button type="button" id="${k}-${i}" data-k="${k}" data-i="${i}">${n}</button>`).join('')}</fieldset>`).join('')+'<button type="button" id="play"></button>';
 const paint=()=>{for(const b of bar.querySelectorAll('[data-k]')){b.setAttribute('aria-pressed',S[b.dataset.k]===+b.dataset.i);}$('play').textContent=S.play?'Pause':'Play';dirty=true;};
 function choose(k,i){S[k]=i;if(k==='size'){bump=0;slow=0;resize();}else{if(i)world[i-1].signal();try{history.replaceState(null,'','#'+slug(NAMES[i]))}catch{}if(!S.play)eye.ready=false,follow(1),clear(9);}paint();}
@@ -431,9 +404,9 @@ function start(){try{
  if(!gl)throw Error('This needs WebGL 2, which this browser has turned off or does not support.');
  hdr=!!gl.getExtension('EXT_color_buffer_float');
  Object.keys(SH).forEach(build);
- G={none:gl.createVertexArray(),bell:grid(56,160),tent:grid(120,1),arm:grid(240,4),web:grid(36,128),mid:grid(32,72),fin:grid(12,28),bud:grid(9,14),levi:grid(110,72)};
+ G={none:gl.createVertexArray(),bell:grid(56,160),tent:grid(120,1),arm:grid(240,4),web:grid(36,128),mid:grid(32,72),fin:grid(12,28),bud:grid(9,14)};
  G.pts=vao();const P=[];for(let i=0;i<440;i++)P.push(rnd()*2-1,rnd()*2-1,rnd()*2-1,rnd());vbo(new Float32Array(P));attr(0,4);gl.bindVertexArray(null);
- resize();time=R0()*400;world=[new Siphonophore(),new Lantern(),new Vampire(),new Glass(),new Leviathan()];const h=NAMES.findIndex(n=>'#'+slug(n)===location.hash);if(h>0)S.view=h;advance(10);eye.ready=false;follow(1);
+ resize();time=R0()*400;world=[new Siphonophore(),new Lantern(),new Vampire(),new Glass()];const h=NAMES.findIndex(n=>'#'+slug(n)===location.hash);if(h>0)S.view=h;advance(10);eye.ready=false;follow(1);
  new ResizeObserver(()=>{resize();dirty=true;if(!S.play)render(time);}).observe(cv);
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();msg.textContent='The graphics driver reset. Reload the page to start again.';msg.hidden=false;});
  msg.hidden=true;paint();requestAnimationFrame(tick);
