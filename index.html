@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Abyssal lantern</title>
-<meta name="claude:search" content="A small glowing deep-sea jellyfish drifting in total blackness, drawn entirely in ASCII punctuation. Rays, rings and sparks of shifting violet, magenta, gold and cyan light radiate from it as it pulses. The viewer only watches, and can change the character style or size. Also known as ASCII art or a jellyfish screensaver.">
+<meta name="claude:search" content="A small glowing deep-sea jellyfish drifting in total blackness, drawn entirely in ASCII strokes and punctuation. A soft veil of violet, blue and rose light surrounds it and breathes as it pulses. The viewer only watches, and can change the character style or size. Also known as ASCII art or a jellyfish screensaver.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#d9ecf5;--dim:#8fb0c0;--line:#1d3b4b}
@@ -47,8 +47,8 @@ const LANTERN={B:[1.68,1.02,.19],lap:24,lapA:.13,ridge:.05,R:.74,rate:.17,tilt:.
  tent:40,tl:[3.0,6.4],tw:.012,arms:5,al:[3.2,4.6],aw:.21};
 /* Mostly strokes and dots, almost no letters, so the picture reads as drawn rather than converted. */
 const CHARS=' .`\'",:;-_~=+*^!|/\\()<>[]{}?ovxcLJT7YX%#&$@0O', NC=CHARS.length;
-const MODES=['Colour ASCII','One colour','Braille'], SIZES=['Finest','Medium','Large'];
-const S={mode:0,size:0,play:!matchMedia('(prefers-reduced-motion:reduce)').matches,fade:0};
+const MODES=['Colour ASCII','One colour','Braille'], SIZES=['Medium','Fine','Finest'];
+const S={mode:0,size:1,play:!matchMedia('(prefers-reduced-motion:reduce)').matches,fade:0};
 
 /* ---------------------------------------------------------------- shaders */
 const COMMON=`#version 300 es
@@ -61,7 +61,7 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+17.;a
 vec3 hue(float h){return .5+.5*cos(6.28318*(h+vec3(0.,.33,.67)));}
 float haze(vec3 P){return exp(-max(distance(P,uCam)-11.,0.)*.085);}
 
-vec3 pal(float x){const vec3 K[6]=vec3[6](vec3(.20,.03,1.),vec3(.85,.02,.95),vec3(1.,.05,.38),vec3(1.,.42,.06),vec3(.05,1.,.72),vec3(.02,.42,1.));
+vec3 pal(float x){const vec3 K[6]=vec3[6](vec3(.22,.05,1.),vec3(.04,.24,1.),vec3(.05,.72,1.),vec3(.08,.30,1.),vec3(.50,.06,1.),vec3(1.,.10,.62));
  x=fract(x)*6.;int i=int(x);return mix(K[i%6],K[(i+1)%6],smoothstep(0.,1.,fract(x)));}
 vec3 nz(vec3 v){return v/sqrt(max(dot(v,v),1e-12));}
 float pulse(float p){p=fract(p);return p<.3?smoothstep(0.,.3,p):1.-smoothstep(.3,.97,p);}
@@ -70,21 +70,19 @@ const FULL=`#version 300 es
 void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,.9999,1);}`;
 
 const SH={
-aura:[FULL,COMMON+`uniform vec2 uC;uniform float uK,uPh;out vec4 o;void main(){ // the light itself: halo, rays and a ring thrown off by each pulse
+aura:[FULL,COMMON+`uniform vec2 uC;uniform float uK,uPh;out vec4 o;void main(){ // the light itself: a soft veil that drifts and breathes with each pulse
  vec2 q=gl_FragCoord.xy/uRes*2.-1.;q.x*=uRes.x/uRes.y;q=(q-uC)/uK;float r=length(q);if(r>9.){o=vec4(0,0,0,1);return;}
- vec2 d=q/max(r,.001);float pu=pulse(uPh-.05),h=uT*.018;
- float a=ns(d*3.2+vec2(uT*.05,3.))*.35+.62*smoothstep(.45,.95,ns(d*9.-vec2(uT*.07,uT*.04))),b=ns(d*27.+vec2(9.,uT*.09));
- float ray=pow(a,1.25)*(.25+1.35*b*b)*(.65+.7*ns(vec2(r*1.3-uT*.55,a*9.)));
- float fall=exp(-r*.62)*smoothstep(9.,5.,r);
- vec3 c=pal(h+.10+r*.085+.06*sin(atan(d.y,d.x)*2.+uT*.1))*ray*sqrt(ray)*fall*(.95+1.0*pu)*mix(.12,1.,smoothstep(.7,1.5,r));
- c+=pal(h+.02)*exp(-r*r*.42)*(.022+.030*pu);
- for(int i=0;i<2;i++){float l=fract(uPh-.22)+float(i),R=.9+l*3.1;c+=pal(h+.35+l*.22)*exp(-pow((r-R)*(4.6-l*1.5),2.))*.085*exp(-l*1.1)*(.45+1.1*b)*smoothstep(0.,.15,l);}
+ float pu=pulse(uPh-.08),h=uT*.009;
+ vec2 w=q*.42+vec2(uT*.012,uT*.03);w+=.9*vec2(fbm(w+vec2(0,uT*.02)),fbm(w+5.2))-.45;
+ float veil=pow(smoothstep(.28,.78,fbm(w*1.9)),1.8);
+ float fall=exp(-r*.80)*smoothstep(8.,3.,r)*mix(.25,1.,smoothstep(.5,1.5,r));
+ vec3 c=pal(h+.98-r*.05)*fall*(.012+.34*veil)*(.75+.45*pu)+pal(h+.02)*exp(-r*r*.5)*(.014+.020*pu);
  o=vec4(c,1);}`],
 
 pts:[COMMON+`layout(location=0)in vec4 aP;out float B;out vec3 Cc;void main(){float r=aP.w; // sparks shed by the lantern, visible only in its light
  vec3 p=aP.xyz*vec3(.45,.7,.3)+vec3(sin(uT*.17+r*50.)*.5,-uT*(.05+.09*r),cos(uT*.13+r*70.)*.4);vec3 bx=vec3(5,4.2,3);p=uGlow+vec3(0,-1.2,0)+mod(p-uGlow+bx,bx*2.)-bx;
  float d=distance(p,uGlow+vec3(0,-.8,0)),z=distance(p,uCam),px=(.010+.028*r*r)*uRes.y*3./z;gl_PointSize=max(px,1.7);B=min(1.,px/1.7);
- float tw=.25+1.6*pow(.5+.5*sin(uT*(.5+r)+r*900.),4.);Cc=pal(r*3.+uT*.02)*tw*2.1*exp(-d*.62)*uGlowC.x;gl_Position=uVP*vec4(p,1);}`,
+ float tw=.6+.4*sin(uT*(.25+.2*r)+r*900.);Cc=pal(uT*.009+.2+r*.2)*tw*1.1*exp(-d*.62)*uGlowC.x;gl_Position=uVP*vec4(p,1);}`,
 COMMON+`in float B;in vec3 Cc;out vec4 o;void main(){float r=length(gl_PointCoord*2.-1.);o=vec4(Cc*(1.-smoothstep(.2,1.,r))*B,0);}`],
 
 bell:[COMMON+`layout(location=0)in vec2 aU;uniform vec4 uB;uniform vec3 uPos,uL;uniform mat3 uM;uniform float uPh,uR,uLayer;
@@ -103,29 +101,29 @@ COMMON+`in vec3 P,N;in vec2 U;in float Cn;uniform vec4 uB;uniform vec3 uL;unifor
  vec3 vor(vec2 p,float per){vec2 g=floor(p),f=fract(p);float a=9.,b=9.;float id=0.;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){vec2 c=vec2(i,j),k=g+c;k.x=mod(k.x,per);
   vec2 q=c+.15+.7*vec2(h2(k+.5),h2(k+9.5))-f;float d=length(q);if(d<a){b=a;a=d;id=h2(k+3.);}else b=min(b,d);}return vec3(a,b-a,id);}
  void main(){float u=U.x,v=U.y,a=v/6.2831853;vec3 n=nz(N),w=nz(uCam-P);float nv=min(abs(dot(n,w)),1.),back=gl_FrontFacing?0.:1.;
- float fr=pow(1.-nv,2.4),h=uT*.018+u*.42;vec3 c;float al=0.;
+ float fr=pow(1.-nv,2.4),h=uT*.009+u*.42;vec3 c;float al=0.;
  if(uLayer>1.5){ // the heart: white-hot, wrapped in colour
   float b=.55+.75*Cn,fl=.7+.6*fbm(vec2(a*20.,u*5.-uT*.35));
   c=(mix(pal(h+.38),vec3(1.,.93,.86),pow(nv,2.5))*(.08+.95*pow(nv,2.))+pal(h+.45)*fr*.8)*b*fl;al=.12;
  }else if(uLayer>.5){c=pal(h+.25)*(.004+.22*fr)+pal(h+.1)*pow(.5+.5*cos(v*12.),18.)*.10*(1.-u);al=.02;}
  else{ // glass drawn only by its own light: edge, veins, threads, lamps
   vec3 vo=vor(vec2(a*22.,u*7.+.3*sin(v*3.)),22.);float ed=1.-smoothstep(.0,.05+fwidth(u*7.)*.7,vo.y);
-  float tr=pow(.5+.5*sin(u*9.-uT*1.1+vo.z*1.3+2.*sin(v*2.)),5.);
+  float tr=pow(.5+.5*sin(u*5.-uT*.55+vo.z*.6+sin(v*2.)),2.5);
   float cr=.5-abs(fract(a*8.)-.5),th=(1.-smoothstep(.012,.034,cr))*smoothstep(.08,.2,u);
-  float run=pow(.5+.5*sin(u*16.-uT*1.9+floor(a*8.+.5)*1.7),6.);
-  float lp=(1.-smoothstep(.10,.34,abs(fract(a*24.)-.5)))*exp(-pow((u-.945)*42.,2.)),bl=pow(.5+.5*sin(v*3.-uT*1.4),3.);
-  c=pal(h)*(.004+1.25*fr)+pal(h+.3)*ed*(.05+1.25*tr);
-  c+=mix(pal(h+.5),vec3(1),.35*run)*th*(.16+1.9*run)+mix(pal(h+.62),vec3(1.),.45)*lp*(.4+2.6*bl)+pal(h+.55)*smoothstep(.965,1.,u)*.8;al=.03+.10*fr;}
+  float run=pow(.5+.5*sin(u*6.-uT*.7),3.);
+  float lp=(1.-smoothstep(.10,.34,abs(fract(a*24.)-.5)))*exp(-pow((u-.945)*42.,2.)),bl=.5+.5*sin(v-uT*.4);
+  c=pal(h)*(.004+1.25*fr)+pal(h+.3)*ed*(.08+.55*tr);
+  c+=mix(pal(h+.5),vec3(1),.35*run)*th*(.14+.65*run)+mix(pal(h+.62),vec3(1.),.45)*lp*(.35+.65*bl)+pal(h+.55)*smoothstep(.965,1.,u)*.8;al=.03+.10*fr;}
  c*=mix(1.,.45,back)*uDim*(.85+.5*Cn);o=vec4(c,al*uDim);}`],
 
-tent:[null,COMMON+`in float s,x,A,I;in vec3 P;uniform float uDim;out vec4 o;void main(){float pr=pow(max(1.-x*x,0.),.8),r=h1(I*7.7),h=uT*.018+.46+s*.62+r*.10;
- float b=pow(.5+.5*sin(s*(80.+30.*r)+r*30.),12.),tr=pow(.5+.5*sin(s*8.-uT*1.35+r*6.),6.); // light runs down each thread
- vec3 c=pal(h)*(.13+.85*tr)+mix(pal(h+.2),vec3(1),.4)*b*(.10+2.6*tr);
+tent:[null,COMMON+`in float s,x,A,I;in vec3 P;uniform float uDim;out vec4 o;void main(){float pr=pow(max(1.-x*x,0.),.8),r=h1(I*7.7),h=uT*.009+.80+s*.50+r*.08;
+ float b=pow(.5+.5*sin(s*(80.+30.*r)+r*30.),12.),tr=pow(.5+.5*sin(s*5.-uT*.65+r*1.6),3.); // light runs down each thread
+ vec3 c=pal(h)*(.24+.70*tr)+mix(pal(h+.2),vec3(1),.4)*b*(.06+.7*tr);
  float a=pr*A*pow(max(1.-s,0.),.75);o=vec4(c*a*uDim,a*.06*uDim);}`],
 
 arm:[null,COMMON+`in float s,w,I,F;in vec3 P;uniform float uDim;out vec4 o;void main(){ // aurora curtains
- vec3 n=nz(cross(dFdx(P),dFdy(P))),v=nz(uCam-P);float fr=pow(max(1.-abs(dot(n,v)),0.),2.),ed=smoothstep(.82,1.,w),h=uT*.018+.30+s*.55+w*.12+I*.05;
- float tr=pow(.5+.5*sin(s*10.-uT*1.2+I*2.),4.);
+ vec3 n=nz(cross(dFdx(P),dFdy(P))),v=nz(uCam-P);float fr=pow(max(1.-abs(dot(n,v)),0.),2.),ed=smoothstep(.82,1.,w),h=uT*.009+.72+s*.40+w*.12+I*.03;
+ float tr=pow(.5+.5*sin(s*6.-uT*.6+I),3.);
  vec3 c=pal(h)*(.006+.20*fr+.42*ed*(.15+1.4*tr))+mix(pal(h+.3),vec3(1),.3)*tr*(1.-smoothstep(0.,.10,w))*.55;
  float f=smoothstep(0.,.02,s)*(1.-smoothstep(.55,1.,s));o=vec4(c*f*uDim,(.02+.06*fr)*f*uDim);}`],
 
@@ -237,7 +235,7 @@ let G,T={},cell=[5,9],bump=0,jelly,asp=1,frame={};
 const tex=(f,w,h,filt=gl.NEAREST,lv=1)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,lv,f,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,lv>1?gl.LINEAR_MIPMAP_LINEAR:filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
 const fbo=t=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);if(t)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f};
 function resize(){const dpr=window.devicePixelRatio||1,W=max(2,Math.round(cv.clientWidth*dpr)),H=max(2,Math.round(cv.clientHeight*dpr));
- let w=[dpr>=1.75?Math.round(max(5,2*dpr)):4,Math.round(max(7,5.2*dpr)),Math.round(max(10,8*dpr))][S.size]+bump;
+ let w=[Math.round(max(7,5.2*dpr)),Math.round(max(5,3.3*dpr)),dpr>=1.75?Math.round(max(5,2*dpr)):4][S.size]+bump;
  cell=[w,Math.round(w*1.8)];cv.width=W;cv.height=H;const co=Math.ceil(W/cell[0]),ro=Math.ceil(H/cell[1]);
  for(const k of['s','r','c','g'])if(T[k])gl.deleteTexture(T[k]);for(const k of['ms','sf','rf','cf','gf'])if(T[k])gl.deleteFramebuffer(T[k]);for(const k of['rc'])if(T[k])gl.deleteRenderbuffer(T[k]);if(T.atlas){gl.deleteTexture(T.atlas);gl.deleteTexture(T.vec);}
  const bw=co*2,bh=ro*4;T={co,ro,bw,bh};asp=W/H;
@@ -271,7 +269,7 @@ function render(t){const pu=pulse(jelly.phase-.05);frame={...camera(t),t,gp:V.ad
  gl.bindVertexArray(G.none);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.activeTexture(gl.TEXTURE0);
  jelly.draw();
- use('pts');gl.bindVertexArray(G.pts);gl.drawArrays(gl.POINTS,0,420);
+ use('pts');gl.bindVertexArray(G.pts);gl.drawArrays(gl.POINTS,0,130);
  gl.disable(gl.BLEND);gl.bindVertexArray(G.none);
  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.ms);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.rf);gl.blitFramebuffer(0,0,T.bw,T.bh,0,0,T.bw,T.bh,gl.COLOR_BUFFER_BIT,gl.NEAREST);
  const pass=(n,f,w,h,a,b)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,w,h);const u=use(n);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a);gl.uniform1i(u.uS,0);if(b){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b);gl.uniform1i(u.uG,1);gl.activeTexture(gl.TEXTURE0);}

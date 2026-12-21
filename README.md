@@ -4,7 +4,7 @@ Abyssal lantern: a small luminous jellyfish drifting in blackness, drawn entirel
 
 How a frame is made:
 
-1. The jellyfish, its tentacles (simulated in moving water), light rays, pulse rings and sparks are rendered with WebGL at 2x4 samples per character. Everything emits light; nothing is lit from outside.
+1. The jellyfish, its tentacles (simulated in moving water), a soft veil of light and a few sparks are rendered with WebGL at 2x4 samples per character. Everything emits light; nothing is lit from outside.
 2. Invalid pixels are dropped, then glow and local contrast are applied.
 3. For every cell, the character from a hand-picked set of strokes whose ink best matches the shape and brightness is chosen.
 4. The characters are drawn from a glyph sheet made with the system monospace font.
