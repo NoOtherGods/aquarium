@@ -1,13 +1,14 @@
 # aquarium
 
-Abyssal lantern: a small luminous jellyfish drifting in blackness, drawn entirely in ASCII characters. Open `index.html` in any browser with WebGL 2; there is nothing to install or build.
+Living abyss: a deep-sea aquarium drawn entirely in coloured ASCII characters on black. Open `index.html` in any browser with WebGL 2; there is nothing to install or build.
 
-How a frame is made:
+Five animals share one body of water: a siphonophore, the abyssal lantern, a vampire squid, a glass squid and a leviathan.
 
-1. The jellyfish, its tentacles (simulated in moving water), a soft veil of light and a few sparks are rendered with WebGL at 2x4 samples per character. Everything emits light; nothing is lit from outside.
-2. Invalid pixels are dropped, then glow and local contrast are applied.
-3. For every cell, the character from a hand-picked set of strokes whose ink best matches the shape and brightness is chosen.
-4. The characters are drawn from a glyph sheet made with the system monospace font.
+- **Movement:** each animal picks its own places to go. The lantern moves by real thrust from each squeeze, the glass squid fills and jets, the vampire squid opens and snaps shut its cloak.
+- **Water:** threads and tentacles are chains of points carried by a shared current. Passing animals stir it.
+- **Light:** an animal that flashes is answered by the others, nearest first.
+- **Watching:** tap an animal (or use the bar, a swipe or the arrow keys) to visit it. Tap open water to go back.
 
-A bar at the bottom changes character style and size, and hides when idle. If the device cannot keep up, characters grow slightly.
-The earlier reef scene with three species is in the git history.
+The 3D scene is rendered with WebGL at 2x4 samples per character. For every cell, the character whose ink best matches the shape and brightness is chosen from a hand-picked set of mostly strokes.
+
+Earlier versions (reef scene, single lantern, one-colour and braille styles) are in the git history.
